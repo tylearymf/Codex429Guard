@@ -1,0 +1,351 @@
+<Window x:Class="CodexGuard.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Codex会话守护"
+        Icon="Guard.ico"
+        Width="1080" Height="760"
+        MinWidth="960" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{StaticResource CanvasBrush}"
+        StateChanged="Window_StateChanged"
+        Closing="Window_Closing"
+        Closed="Window_Closed">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            ResizeBorderThickness="7"
+                            CornerRadius="10"
+                            GlassFrameThickness="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border BorderBrush="#CBD5E1" BorderThickness="1" Background="{StaticResource CanvasBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="88" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="76" />
+            </Grid.RowDefinitions>
+
+            <!-- 自定义标题栏 -->
+            <Grid Grid.Row="0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#0F172A" Offset="0" />
+                        <GradientStop Color="#172554" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Width="54" Height="54" Margin="22,0,14,0"
+                        VerticalAlignment="Center" Background="Transparent">
+                    <Image Source="Guard.png" Stretch="Uniform" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleText" Text="Codex会话守护" Foreground="White"
+                               FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock x:Name="SubtitleText" Text=".NET Framework 4.8 · WPF · 在 App 原任务内自动补发"
+                               Foreground="#94A3B8" FontSize="11.5" Margin="1,5,0,0" />
+                </StackPanel>
+
+                <Button x:Name="LanguageButton" Grid.Column="2" Content="EN"
+                        Style="{StaticResource LanguageButtonStyle}" Margin="16,0,0,0"
+                        VerticalAlignment="Center" Click="Language_Click"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+
+                <Border x:Name="StatusBadge" Grid.Column="3" Height="34" MinWidth="128"
+                        VerticalAlignment="Center" Margin="10,0,16,0"
+                        CornerRadius="17" Background="#1E293B">
+                    <TextBlock x:Name="StatusText" Text="●  已停止" Foreground="#CBD5E1"
+                               FontSize="12" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,0" />
+                </Border>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource WindowButtonStyle}" Content="&#xE921;" Click="Minimize_Click" />
+                    <Button x:Name="MaximizeButton" Style="{StaticResource WindowButtonStyle}" Content="&#xE922;" Click="Maximize_Click" />
+                    <Button Content="&#xE8BB;" Click="Close_Click">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowButtonStyle}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#DC2626" />
+                                        <Setter Property="Foreground" Value="White" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- 主配置与状态区域 -->
+            <Grid Grid.Row="1" Margin="22,18,22,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="420" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="184" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="142" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="DetectionTitleText" Text="识别规则" Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock x:Name="DetectionHintText" Text="只读取结构化任务完成错误" Style="{StaticResource SectionHintStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Margin="0,10,0,0">
+                                <CheckBox x:Name="Detect429CheckBox" Style="{StaticResource ToggleStyle}"
+                                          Content="识别 HTTP 429 / Too Many Requests" />
+                                <CheckBox x:Name="DetectCapacityCheckBox" Style="{StaticResource ToggleStyle}"
+                                          Content="识别模型容量不足（capacity / server_overloaded）" />
+                                <CheckBox x:Name="ResumeGoalCheckBox" Style="{StaticResource ToggleStyle}"
+                                          Content="命中时自动恢复任务 Goal（paused / blocked）" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel>
+                                <TextBlock x:Name="RetryTitleText" Text="重试策略" Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock x:Name="RetryHintText" Text="固定间隔，按任务独立计数" Style="{StaticResource SectionHintStyle}" />
+                            </StackPanel>
+                            <Grid Grid.Row="1" Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="IntervalLabelText" Text="间隔（秒，最小 5）" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox x:Name="IntervalTextBox" Style="{StaticResource InputStyle}" Text="10" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock x:Name="MaxAttemptsLabelText" Text="最多次数（-1 = 无限）" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBox x:Name="MaxAttemptsTextBox" Style="{StaticResource InputStyle}" Text="20" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="20,8" MinHeight="206">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="2" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="2" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="0" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock x:Name="ScopeTitleText" Text="监控范围与驻留" Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock x:Name="ScopeHintText" Text="任务 ID 留空表示监控全部任务" Style="{StaticResource SectionHintStyle}" />
+                            </StackPanel>
+
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="70" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock x:Name="CodexHomeLabelText" Text="Codex 数据目录" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,2" />
+                                    <TextBox x:Name="CodexHomeTextBox" Height="30" Style="{StaticResource InputStyle}" />
+                                </StackPanel>
+                                <Button x:Name="BrowseButton" Grid.Column="2" Content="浏览" Height="30" VerticalAlignment="Bottom"
+                                        Padding="12,0" Style="{StaticResource SecondaryButtonStyle}" Click="Browse_Click" />
+                            </Grid>
+
+                            <StackPanel Grid.Row="4">
+                                <TextBlock x:Name="SessionIdLabelText" Text="指定任务 ID（可选）" Style="{StaticResource FieldLabelStyle}" Margin="0,0,0,2" />
+                                <TextBox x:Name="SessionIdTextBox" Height="30" Style="{StaticResource InputStyle}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="6">
+                                <CheckBox x:Name="MinimizeToTrayCheckBox" Height="25" Style="{StaticResource ToggleStyle}"
+                                          Content="最小化或关闭窗口时驻留系统托盘" />
+                                <CheckBox x:Name="AutoStartCheckBox" Height="25" Style="{StaticResource ToggleStyle}"
+                                          Content="程序启动后自动开始监控" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="190" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="ReplyTitleText" Text="识别后的自动回复" Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock x:Name="ReplyHintText" Text="Goal 恢复按左侧开关执行，再补发下方内容" Style="{StaticResource SectionHintStyle}" />
+                                </StackPanel>
+                                <TextBlock x:Name="ReplyCountText" Grid.Column="1" Text="0 字符"
+                                           Foreground="{StaticResource MutedBrush}" FontSize="11.5"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBox x:Name="ReplyTextBox" Grid.Row="1" Margin="0,14,0,0"
+                                     Style="{StaticResource InputStyle}"
+                                     AcceptsReturn="True" TextWrapping="Wrap"
+                                     VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto"
+                                     TextChanged="ReplyTextBox_TextChanged" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="12" />
+                                <RowDefinition Height="64" />
+                                <RowDefinition Height="8" />
+                                <RowDefinition Height="24" />
+                                <RowDefinition Height="8" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock x:Name="RuntimeTitleText" Text="运行状态" Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock x:Name="RuntimeHintText" Text="实时日志不记录任务正文" Style="{StaticResource SectionHintStyle}" />
+                                </StackPanel>
+                                <Button x:Name="ProbeButton" Grid.Column="1" Content="测试 App 通道"
+                                        Style="{StaticResource SecondaryButtonStyle}" Click="Probe_Click" />
+                            </Grid>
+
+                            <Border Grid.Row="2" Background="#F8FAFC" CornerRadius="9" Padding="14,9">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="0.8*" />
+                                        <ColumnDefinition Width="1*" />
+                                        <ColumnDefinition Width="1.4*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock x:Name="PendingLabelText" Text="待回复" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                                        <TextBlock x:Name="PendingValueText" Text="0" Margin="0,5,0,0" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock x:Name="NextRetryLabelText" Text="下次执行" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                                        <TextBlock x:Name="NextRetryValueText" Text="—" Margin="0,5,0,0" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock x:Name="LastEventLabelText" Text="最近事件" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                                        <TextBlock x:Name="LastEventValueText" Text="等待事件" Margin="0,5,0,0"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock x:Name="ChannelStatusText" Grid.Row="4" Text="App 通道：尚未测试"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="11.5"
+                                       VerticalAlignment="Center" />
+
+                            <Border Grid.Row="6" Background="#0B1220" CornerRadius="9" Padding="10,8">
+                                <ListBox x:Name="LogList" Background="Transparent" BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Padding" Value="0" />
+                                            <Setter Property="Margin" Value="0,2" />
+                                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <ContentPresenter />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="64" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Time}" Foreground="#64748B"
+                                                           FontFamily="Consolas" FontSize="11.5" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Message}" Foreground="{Binding Foreground}"
+                                                           FontFamily="Microsoft YaHei UI" FontSize="11.5"
+                                                           TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- 底部动作栏 -->
+            <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+                <Grid Margin="22,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="FooterHintText" Text="关闭窗口后可在右下角系统托盘继续运行"
+                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="SaveButton" Content="保存并应用" MinWidth="120" Margin="0,0,10,0"
+                                Style="{StaticResource SecondaryButtonStyle}" Click="Save_Click" />
+                        <Button x:Name="HideToTrayButton" Content="最小化到托盘" MinWidth="132" Margin="0,0,10,0"
+                                Style="{StaticResource SecondaryButtonStyle}" Click="HideToTray_Click" />
+                        <Button x:Name="StartStopButton" Content="开始监控" MinWidth="116"
+                                Style="{StaticResource PrimaryButtonStyle}" Click="StartStop_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
