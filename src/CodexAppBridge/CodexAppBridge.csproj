@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <AssemblyName>CodexAppBridge</AssemblyName>
+    <RootNamespace>CodexAppBridge</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Common\AppServerBridge.cs" Link="AppServerBridge.cs" />
+    <Compile Include="..\Common\GoalStateStore.cs" Link="GoalStateStore.cs" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+</Project>
