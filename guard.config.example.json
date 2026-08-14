@@ -1,0 +1,16 @@
+{
+  "uiLanguage": "zh-CN",
+  "codexHome": "%USERPROFILE%\\.codex",
+  "sessionId": "",
+  "detect429": true,
+  "detectCapacity": true,
+  "resumeGoalOnTrigger": true,
+  "replyText": "继续",
+  "retryIntervalSeconds": 10,
+  "maxAttempts": 20,
+  "pollSeconds": 2,
+  "minimizeToTray": true,
+  "startMonitoringOnLaunch": true,
+  "startMinimized": false,
+  "includeExisting": false
+}
